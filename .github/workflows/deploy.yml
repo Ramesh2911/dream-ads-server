@@ -37,9 +37,16 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
+          if [ -z "$DEPLOY_SSH_KEY" ]; then echo "::error::DEPLOY_SSH_KEY secret is EMPTY"; exit 1; fi
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
+          if ! ssh-keygen -y -f ~/.ssh/id_deploy > /dev/null 2>&1; then
+            echo "::error::NOT A VALID PRIVATE KEY. First line: $(head -n1 ~/.ssh/id_deploy | cut -c1-60)"
+            exit 1
+          fi
+          echo "key fingerprint: $(ssh-keygen -lf ~/.ssh/id_deploy)"
           ssh-keyscan -H 159.223.63.171 >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 root@159.223.63.171 'echo SSH_AUTH_OK'
 
       - name: Deploy dist to droplet
         run: |
