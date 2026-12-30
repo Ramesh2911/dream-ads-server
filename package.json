@@ -4,9 +4,9 @@
   "private": true,
   "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
+    "dev": "node init && tsx watch src/server.ts",
+    "build": "node init && tsc",
+    "start": "node init && node dist/server.js",
     "setup": "npm install --omit=dev --no-audit --no-fund",
     "extract": "tar -xzf deploy.tgz",
     "diag": "tail -50 stderr.log",
